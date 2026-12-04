@@ -1,0 +1,28 @@
+{
+  "name": "feedback-board",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "packageManager": "pnpm@10.7.1",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "db:up": "docker compose up -d --wait",
+    "db:down": "docker compose down",
+    "migrate": "pnpm --filter @feedback-board/api migrate",
+    "seed": "pnpm --filter @feedback-board/api seed",
+    "dev": "pnpm -r --parallel dev",
+    "build": "pnpm -r build",
+    "typecheck": "pnpm -r typecheck && tsc --noEmit",
+    "test": "pnpm --filter @feedback-board/api test",
+    "e2e:install": "PLAYWRIGHT_BROWSERS_PATH=0 playwright install chromium",
+    "e2e": "PLAYWRIGHT_BROWSERS_PATH=0 playwright test",
+    "check": "pnpm typecheck && pnpm test && pnpm e2e"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.2",
+    "@types/node": "^24.19.4",
+    "typescript": "^7.0.2"
+  }
+}
