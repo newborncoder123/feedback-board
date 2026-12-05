@@ -98,6 +98,28 @@ describe('reading posts', () => {
     expect(posts.map((p) => p.voteCount)).toEqual([2, 1, 0]);
   });
 
+  it('counts votes and comments correctly on a post that has both', async () => {
+    const a = await signup(ctx);
+    const b = await signup(ctx);
+    const post = await createPost(ctx, a.sid);
+    await vote(post.id, a.sid);
+    await vote(post.id, b.sid);
+    for (const body of ['One', 'Two', 'Three']) {
+      await ctx.app.inject({
+        method: 'POST',
+        url: `/api/posts/${post.id}/comments`,
+        cookies: { sid: a.sid },
+        payload: { body },
+      });
+    }
+
+    const [listed] = await listPosts();
+    expect(listed?.voteCount).toBe(2);
+    expect(listed?.commentCount).toBe(3);
+    const single = await ctx.app.inject({ method: 'GET', url: `/api/posts/${post.id}` });
+    expect(single.json<{ post: Post }>().post.voteCount).toBe(2);
+  });
+
   it('filters by status', async () => {
     const admin = await signupAdmin(ctx);
     const open = await createPost(ctx, admin.sid, 'Open one');

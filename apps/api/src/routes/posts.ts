@@ -73,17 +73,19 @@ export function registerPostRoutes(app: FastifyInstance, { db }: AppDeps): void 
   app.get('/api/posts', async (request) => {
     const { sort, status } = parse(listQuery, request.query);
     const viewer = await getViewer(db, request);
+    // The counts are correlated subqueries on purpose: joining both `votes` and
+    // `comments` onto each post multiplies the rows and inflates both counts
+    // (2 votes and 3 comments gave 6 and 6). Subqueries count each table on its own.
     const result = await db.query<PostRow>(
       `SELECT p.id, p.title, p.body, p.status, p.created_at, u.name AS author_name,
-              COUNT(v.user_id)::int AS vote_count,
-              COUNT(c.id)::int AS comment_count,
-              COALESCE(BOOL_OR(v.user_id = $1::int), false) AS viewer_has_voted
+              (SELECT COUNT(*)::int FROM votes v WHERE v.post_id = p.id) AS vote_count,
+              (SELECT COUNT(*)::int FROM comments c WHERE c.post_id = p.id) AS comment_count,
+              EXISTS (
+                SELECT 1 FROM votes v WHERE v.post_id = p.id AND v.user_id = $1::int
+              ) AS viewer_has_voted
        FROM posts p
        JOIN users u ON u.id = p.author_id
-       LEFT JOIN votes v ON v.post_id = p.id
-       LEFT JOIN comments c ON c.post_id = p.id
        WHERE $2::text IS NULL OR p.status = $2::text
-       GROUP BY p.id, u.name
        ORDER BY ${ORDER_BY[sort]}`,
       [viewer?.id ?? null, status ?? null],
     );
