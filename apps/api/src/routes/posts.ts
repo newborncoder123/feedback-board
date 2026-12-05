@@ -49,7 +49,7 @@ const statusBody = z.object({ status: z.enum(POST_STATUSES) });
 
 const ORDER_BY = {
   top: 'vote_count DESC, p.created_at DESC, p.id DESC',
-  new: 'p.created_at ASC, p.id ASC',
+  new: 'p.created_at DESC, p.id DESC',
 } as const;
 
 export async function getPost(db: Db, id: number, viewerId: number | null): Promise<Post | null> {
