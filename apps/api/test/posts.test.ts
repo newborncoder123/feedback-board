@@ -98,6 +98,17 @@ describe('reading posts', () => {
     expect(posts.map((p) => p.voteCount)).toEqual([2, 1, 0]);
   });
 
+  it('sorts newest first when sort=new', async () => {
+    const a = await signup(ctx);
+    const first = await createPost(ctx, a.sid, 'First');
+    const second = await createPost(ctx, a.sid, 'Second');
+    const third = await createPost(ctx, a.sid, 'Third');
+    await vote(first.id, a.sid);
+
+    const posts = await listPosts('?sort=new');
+    expect(posts.map((p) => p.id)).toEqual([third.id, second.id, first.id]);
+  });
+
   it('filters by status', async () => {
     const admin = await signupAdmin(ctx);
     const open = await createPost(ctx, admin.sid, 'Open one');
