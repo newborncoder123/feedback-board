@@ -41,7 +41,7 @@ const listQuery = z.object({
 });
 
 const createBody = z.object({
-  title: z.string().min(1).max(120),
+  title: z.string().trim().min(1, 'The title cannot be blank').max(120),
   body: z.string().max(5000).default(''),
 });
 
