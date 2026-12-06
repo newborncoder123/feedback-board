@@ -131,3 +131,10 @@ test('a wrong password shows an error and does not log in', async ({ page }) => 
   await expect(page.getByRole('alert')).toHaveText('Wrong email or password');
   await expect(page.getByRole('button', { name: 'Log out' })).toHaveCount(0);
 });
+
+test('a title of only spaces is rejected with a clear message', async ({ page }) => {
+  await signUp(page);
+  await page.getByLabel('Title').fill('   ');
+  await page.getByRole('button', { name: 'Post feedback' }).click();
+  await expect(page.getByRole('alert')).toHaveText('The title cannot be blank');
+});

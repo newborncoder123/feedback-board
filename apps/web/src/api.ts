@@ -61,11 +61,14 @@ async function request<T>(method: string, path: string, body?: unknown): Promise
 
   const data: unknown = await res.json().catch(() => null);
   if (!res.ok) {
-    const error = (data as { error?: { code?: string; message?: string } } | null)?.error;
+    const error = (data as { error?: { code?: string; message?: string; details?: unknown } } | null)
+      ?.error;
+    const details = Array.isArray(error?.details) ? (error.details as { message?: unknown }[]) : [];
+    const detail = details.find((d) => typeof d?.message === 'string')?.message as string | undefined;
     throw new ApiError(
       res.status,
       error?.code ?? 'unknown',
-      error?.message ?? `The server answered with an error (${res.status}).`,
+      detail ?? error?.message ?? `The server answered with an error (${res.status}).`,
     );
   }
   return data as T;
