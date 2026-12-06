@@ -1,0 +1,44 @@
+name: feedback-board
+
+services:
+  db:
+    image: postgres:17
+    restart: unless-stopped
+    env_file: /opt/feedback-board-data/db.env
+    environment:
+      POSTGRES_USER: feedback
+      POSTGRES_DB: feedback
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U feedback -d feedback"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  api:
+    build:
+      context: ..
+      dockerfile: deploy/api.dockerfile
+    restart: unless-stopped
+    env_file: /opt/feedback-board-data/db.env
+    environment:
+      NODE_ENV: production
+      HOST: 0.0.0.0
+      PORT: "4001"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  web:
+    build:
+      context: ..
+      dockerfile: deploy/web.dockerfile
+    restart: unless-stopped
+    ports:
+      - "80:80"
+    depends_on:
+      - api
+
+volumes:
+  pgdata:
