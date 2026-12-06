@@ -56,11 +56,36 @@ describe('creating a post', () => {
     ['an empty title', { title: '' }],
     ['a title over 120 characters', { title: 'x'.repeat(121) }],
     ['a body over 5000 characters', { title: 'ok', body: 'x'.repeat(5001) }],
+    ['a title of only spaces', { title: '   ' }],
     ['a missing title', { body: 'only a body' }],
   ])('rejects %s', async (_label, payload) => {
     const { sid } = await signup(ctx);
     const res = await ctx.app.inject({ method: 'POST', url: '/api/posts', cookies: { sid }, payload });
     expect(res.statusCode).toBe(400);
+  });
+
+  it('explains why a title of only spaces is rejected', async () => {
+    const { sid } = await signup(ctx);
+    const res = await ctx.app.inject({
+      method: 'POST',
+      url: '/api/posts',
+      cookies: { sid },
+      payload: { title: '   ' },
+    });
+    expect(res.statusCode).toBe(400);
+    expect(JSON.stringify(res.json())).toContain('The title cannot be blank');
+  });
+
+  it('removes spaces around the title before saving', async () => {
+    const { sid } = await signup(ctx);
+    const res = await ctx.app.inject({
+      method: 'POST',
+      url: '/api/posts',
+      cookies: { sid },
+      payload: { title: '  Hello  ' },
+    });
+    expect(res.statusCode).toBe(201);
+    expect(res.json().post.title).toBe('Hello');
   });
 });
 
