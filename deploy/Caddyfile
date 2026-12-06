@@ -1,0 +1,15 @@
+{
+	auto_https off
+}
+
+:80 {
+	handle /api/* {
+		reverse_proxy api:4001
+	}
+
+	handle {
+		root * /srv
+		try_files {path} /index.html
+		file_server
+	}
+}

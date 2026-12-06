@@ -1,0 +1,27 @@
+#!/bin/bash
+# First boot only: installs the tools, then hands over to deploy/update.sh.
+set -eux
+
+dnf install -y docker git
+systemctl enable --now docker
+
+# Compose plugin (not in the Amazon Linux repositories)
+mkdir -p /usr/libexec/docker/cli-plugins
+curl -fsSL -o /usr/libexec/docker/cli-plugins/docker-compose \
+  https://github.com/docker/compose/releases/download/v2.29.7/docker-compose-linux-aarch64
+chmod +x /usr/libexec/docker/cli-plugins/docker-compose
+
+# 2 GB swap: building the app needs more memory than the server has
+if [ ! -f /swapfile ]; then
+  fallocate -l 2G /swapfile
+  chmod 600 /swapfile
+  mkswap /swapfile
+  echo '/swapfile none swap sw 0 0' >> /etc/fstab
+fi
+swapon -a || true
+
+if [ ! -d /opt/feedback-board/.git ]; then
+  git clone --branch ${branch} ${repo_url} /opt/feedback-board
+fi
+cd /opt/feedback-board
+sh deploy/update.sh
