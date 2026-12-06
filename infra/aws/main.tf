@@ -87,10 +87,6 @@ resource "aws_vpc_security_group_egress_rule" "all_out" {
 }
 
 # Server
-#
-# GAP: the server has no instance profile yet, so Session Manager cannot reach it.
-# The server role and the snapshot policy (with its role) are still to be added;
-# see the pull request description for what they need.
 
 resource "aws_instance" "app" {
   ami                         = data.aws_ami.al2023.id
