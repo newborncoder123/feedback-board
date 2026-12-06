@@ -63,7 +63,7 @@ resource "aws_iam_role_policy_attachment" "snapshots" {
 # Daily snapshots of the server's disk, kept 7 days
 
 resource "aws_dlm_lifecycle_policy" "daily" {
-  description        = "feedback-board ${var.environment} daily disk snapshots, kept 7 days"
+  description        = "feedback-board ${var.environment} daily disk snapshots kept 7 days"
   execution_role_arn = aws_iam_role.snapshots.arn
   state              = "ENABLED"
 
